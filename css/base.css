@@ -1,0 +1,262 @@
+/* =====================================================================
+   base.css: how plain text, links and focus look everywhere
+   Every color comes from a semantic token in tokens.css, so all of
+   these rules re-theme automatically.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. Small reset
+   --------------------------------------------------------------------- */
+
+/* Make width and height include padding and border, which keeps sizing
+   predictable when text grows. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Stop mobile browsers from inflating text on their own; the reader
+     stays in control of size. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Form controls don't inherit fonts by default. */
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. Headings and long words
+   --------------------------------------------------------------------- */
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  /* Balance lines so headings don't leave a single orphaned word. */
+  text-wrap: balance;
+}
+
+/* At 200% text size a long word can be wider than the screen. This lets
+   the browser break it instead of causing horizontal scrolling. */
+h1, h2, h3, h4, p, li, td, th, caption, blockquote {
+  overflow-wrap: break-word;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 0.05em 0.3em;
+  border: 1px solid var(--color-border);
+  border-radius: 0.25em;
+  background-color: var(--color-surface);
+}
+
+
+/* ---------------------------------------------------------------------
+   3. Links: never color alone (WCAG 1.4.1)
+   Links are ALWAYS underlined, so a reader who cannot see the color
+   difference can still find them. Hover and focus make the underline
+   thicker, which is a shape change, not a color change.
+   --------------------------------------------------------------------- */
+a {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+a:visited {
+  color: var(--color-visited);
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration-thickness: 0.2em;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. Focus: always visible (WCAG 2.4.7)
+   :focus-visible shows the ring for keyboard users without showing it
+   on every mouse click. The outline uses the theme's focus color, which
+   is at least 10:1 against the background in every theme.
+   --------------------------------------------------------------------- */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* <main> receives focus from the skip link (tabindex="-1"). An outline
+   around the entire article would be distracting, so we hide it there.
+   This is the ONE place an outline is removed. */
+main:focus {
+  outline: none;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. Skip link (WCAG 2.4.1 Bypass Blocks)
+   Moved off-screen, NOT display:none: hidden elements can't be focused.
+   When it gets keyboard focus, it slides into view.
+   --------------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  top: var(--space-s);
+  left: var(--space-s);
+  z-index: 10;
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--color-text);
+  color: var(--color-bg);              /* inverted colors: same 7:1+ ratio */
+  font-weight: 700;
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.skip-link:visited {
+  color: var(--color-bg);
+}
+
+/* Hides content visually but keeps it available to screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* When an in-page link scrolls to a section, leave a little room above
+   it instead of jamming the heading against the top edge. */
+[id] {
+  scroll-margin-top: var(--space-l);
+}
+
+
+/* ---------------------------------------------------------------------
+   6. Reading typography: where the preference tokens are used
+   Only the article reacts to the reading controls; the header, panel
+   and footer stay stable so the controls never jump around under the
+   reader's pointer. (Browser zoom still scales everything.)
+   --------------------------------------------------------------------- */
+.article {
+  font-family: var(--reading-font);
+
+  /* Text size: 1.125rem multiplied by 1, 1.25, 1.5, 1.75 or 2. */
+  font-size: calc(var(--text-body) * var(--reading-scale));
+
+  line-height: var(--reading-leading);
+
+  /* Left aligned, never justified: justified text creates uneven gaps
+     ("rivers") that make lines harder to track (WCAG 1.4.8). */
+  text-align: start;
+
+  /* No automatic hyphenation: a split word is harder to decode. */
+  hyphens: manual;
+}
+
+/* letter-spacing and word-spacing in "em" are calculated where they are
+   declared, then inherited as fixed lengths. Declaring them on every
+   element inside the article means each one (a heading, a paragraph)
+   gets spacing relative to its OWN font size. */
+.article,
+.article * {
+  letter-spacing: var(--reading-tracking);
+  word-spacing: var(--reading-word-gap);
+}
+
+/* Italics are harder to read for many dyslexic readers. In the
+   high-legibility preset, emphasis becomes bold instead. */
+:root[data-font="legible"] .article :is(em, i) {
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Flow utility: vertical space between siblings.
+   "> * + *" means "every direct child that has a sibling before it",
+   so the first child never gets a top margin. Changing --paragraph-gap
+   (the Increased spacing option) re-spaces the whole article. */
+.flow > * {
+  margin-block: 0;
+}
+
+.flow > * + * {
+  margin-block-start: var(--paragraph-gap);
+}
+
+/* Headings need more space above them than below, so they visually
+   belong to the text that follows. (These selectors are more specific
+   than ".flow > * + *", so they win.) */
+.flow > :is(h3, h4):not(:first-child) {
+  margin-block-start: 1.6em;
+}
+
+.flow > :is(h3, h4) + * {
+  margin-block-start: 0.5em;
+}
+
+/* Extra breathing room between the article's major sections. */
+.article > * + section {
+  margin-block-start: 3em;
+}
+
+.article :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.article li + li {
+  margin-block-start: 0.5em;
+}
+
+.article h3 {
+  font-size: 1.6em;
+}
+
+.article h4 {
+  font-size: 1.25em;
+}
+
+
+/* ---------------------------------------------------------------------
+   7. Motion preferences
+   Smooth scrolling only for readers who haven't asked for less motion.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .skip-link {
+    transition: transform 0.15s ease-out;
+  }
+}

@@ -1,0 +1,446 @@
+/* =====================================================================
+   components.css: how individual widgets look
+   ---------------------------------------------------------------------
+   Recurring rule (WCAG 1.4.1 Use of Color): every state or meaning is
+   shown by at least one NON-color cue, such as a border style, an icon,
+   a word, bold weight or an underline. Test it by viewing the page in
+   grayscale: nothing should become ambiguous.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. Header, article header and footer text
+   --------------------------------------------------------------------- */
+.site-title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.site-tagline {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* No ALL CAPS here: uppercase text removes word shapes, which many
+   dyslexic and low-vision readers rely on. */
+.article__kicker {
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.article__title {
+  font-size: 2em;
+  line-height: 1.2;
+}
+
+.article__lede {
+  font-size: 1.15em;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. Reading preferences panel
+   --------------------------------------------------------------------- */
+.controls {
+  padding: var(--space-l) clamp(var(--space-m), 4vw, var(--space-l));
+  background-color: var(--color-surface);
+  border-bottom: var(--border-thin) solid var(--color-border);
+}
+
+/* Side-by-side layout: the border moves from the bottom to the right. */
+@media (min-width: 60em) {
+  .controls {
+    border-bottom: 0;
+    border-inline-end: var(--border-thin) solid var(--color-border);
+  }
+}
+
+.controls__title {
+  margin: 0 0 var(--space-m);
+  font-size: 1.25rem;
+}
+
+.controls__hint,
+.controls__no-js,
+.controls__status {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* The form is a vertical Flexbox. "gap" spaces the groups evenly, with
+   no margins to manage on each child. */
+.controls__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+/* NO-JS SWITCH. preferences.js adds class="js" to <html> as soon as it
+   runs. Without it, the controls (which would do nothing) are hidden
+   and a short explanation is shown instead. */
+html:not(.js) .controls__form { display: none; }
+html.js .controls__no-js       { display: none; }
+
+.control-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;   /* fieldsets refuse to shrink by default; this fixes it */
+}
+
+.control-group__legend {
+  margin-bottom: var(--space-xs);
+  padding: 0;
+  font-weight: 700;
+}
+
+/* Options sit in a wrapping row: as many per line as fit. */
+.control-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Themes stack vertically because their labels are longer. */
+.control-group__options--stacked {
+  flex-direction: column;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. Option "pills" (a styled <label> wrapping a real radio button)
+   The native radio stays visible: its filled dot is a shape cue that
+   works in every color theme and in Windows High Contrast mode.
+   --------------------------------------------------------------------- */
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;           /* 44px touch target (WCAG 2.5.5, AAA) */
+  padding: var(--space-2xs) var(--space-s);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+  cursor: pointer;
+}
+
+.option input {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0;
+  accent-color: var(--color-focus);   /* tints the native radio to match the theme */
+}
+
+.option:hover {
+  border-color: var(--color-text);
+}
+
+/* SELECTED STATE uses four cues, so none of them depends on color:
+     1. the filled radio dot (native)
+     2. a thicker border (inset shadow, so the size doesn't jump)
+     3. bold text
+     4. a check mark after the label
+   :has() lets the <label> react to the state of the radio inside it. */
+.option:has(input:checked) {
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-text);
+  font-weight: 700;
+}
+
+/* content: "✓" / "" gives the check mark empty alternative text, so
+   screen readers don't announce "check mark" on top of "selected".
+   The first line is a fallback for browsers without that syntax. */
+.option input:checked + .option__label::after {
+  content: " \2713";
+  content: " \2713" / "";
+}
+
+/* FOCUS: move the focus ring from the tiny radio to the whole pill,
+   which is easier to see. Wrapped in @supports so browsers without
+   :has() keep the radio's own focus ring. */
+@supports selector(:has(*)) {
+  .option input:focus-visible {
+    outline: none;
+  }
+
+  .option:has(input:focus-visible) {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+.option__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Lets the reader preview the high-legibility font before choosing it. */
+.option__label--legible {
+  font-family: var(--font-legible);
+}
+
+/* Theme preview swatches use the PALETTE tokens directly, because each
+   one must always show its own theme, whatever theme is active. */
+.swatch {
+  display: inline-grid;
+  place-items: center;          /* Grid's shortcut for centering both ways */
+  width: 2.25em;
+  height: 1.75em;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.swatch--daylight { background-color: var(--daylight-bg); color: var(--daylight-text); }
+.swatch--cream    { background-color: var(--cream-bg);    color: var(--cream-text); }
+.swatch--dark     { background-color: var(--dark-bg);     color: var(--dark-text); }
+.swatch--yellow   { background-color: var(--yellow-bg);   color: var(--yellow-text); }
+
+
+/* ---------------------------------------------------------------------
+   4. Button
+   --------------------------------------------------------------------- */
+.button {
+  align-self: flex-start;       /* don't stretch across the whole panel */
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-m);
+  border: var(--border-thin) solid var(--color-text);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Hover adds an underline: a shape change, visible without color. */
+.button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.2em;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. Callouts (Tip, Caution, Note)
+   Three cues per type: an icon, a written label, and a border style
+   (dashed, double or solid). Flexbox puts the icon beside the text.
+   --------------------------------------------------------------------- */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75em;
+  padding: 1em 1.25em;
+  border: var(--border-thin) solid var(--color-border);
+  border-inline-start-width: var(--border-thick);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+}
+
+.callout--tip     { border-style: dashed; }
+.callout--warning { border-style: double; border-width: 6px; }  /* "double" needs 3px+ to show two lines */
+.callout--note    { border-style: solid; }
+
+.callout__icon {
+  flex: none;                   /* never squash the icon */
+  font-size: 1.4em;
+  line-height: 1.2;
+}
+
+.callout__body {
+  min-width: 0;                 /* lets long words wrap inside a flex item */
+}
+
+.callout__body > * {
+  margin: 0;
+}
+
+.callout__label {
+  font-weight: 700;
+}
+
+
+/* ---------------------------------------------------------------------
+   6. Blockquotes
+   --------------------------------------------------------------------- */
+.quote {
+  margin-inline: 0;
+  padding: 0.25em 0 0.25em 1.25em;
+  border-inline-start: var(--border-thick) solid var(--color-border);
+  font-size: 1.1em;
+}
+
+.quote p {
+  margin: 0;
+}
+
+.quote__source {
+  margin-top: 0.5em;
+  color: var(--color-muted);
+  font-size: 0.85em;
+}
+
+.quote__source::before {
+  content: "\2014\00a0";         /* em dash and a non-breaking space */
+}
+
+
+/* ---------------------------------------------------------------------
+   7. Status example (symbol + word + border style)
+   --------------------------------------------------------------------- */
+.status-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0;
+  list-style: none;
+}
+
+.article .status-demo li + li {
+  margin-block-start: 0;        /* "gap" already spaces these */
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0.75em;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.status--pass   { border-style: solid; }
+.status--review { border-style: dashed; }
+.status--fail   { border-style: double; border-width: 6px; }
+
+.status__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border: var(--border-thin) solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+
+/* ---------------------------------------------------------------------
+   8. Comparison table, with a card layout for narrow spaces
+   --------------------------------------------------------------------- */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.compare-table caption {
+  padding-bottom: 0.6em;
+  font-weight: 700;
+  text-align: start;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.6em 0.75em;
+  border: var(--border-thin) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+/* Header row: set apart by weight, background AND a thick border. */
+.compare-table thead th {
+  background-color: var(--color-surface);
+  border-bottom-width: var(--border-thick);
+}
+
+/* CONTAINER QUERY: switch to cards when the ARTICLE is narrow.
+   This uses the article's width, not the screen's, so it also
+   triggers when the reader picks 200% text size on a wide monitor.
+   Units in a container query condition are measured against the
+   container's own font size, so "32em" means "32 times the article's
+   current font size", a threshold that grows with the Text size setting. */
+@container article (width < 32em) {
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+  }
+
+  /* Hide the header row visually. It stays in the accessibility tree,
+     so screen readers still announce each column header. */
+  .compare-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Each row becomes a bordered card. */
+  .compare-table tr {
+    margin-top: 1em;
+    padding: 0.75em 1em;
+    border: var(--border-thin) solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  /* The row header is the card's title. */
+  .compare-table tbody th {
+    margin-bottom: 0.6em;
+    padding-bottom: 0.4em;
+    border-bottom: var(--border-thin) solid var(--color-border);
+    font-size: 1.15em;
+  }
+
+  .compare-table td + td {
+    margin-top: 0.75em;
+  }
+
+  /* Show the column name above each value, read from data-label.
+     The "/ ''" hides it from screen readers, which already hear the
+     real column header. */
+  .compare-table td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.85em;
+    font-weight: 700;
+  }
+}
+
+
+/* ---------------------------------------------------------------------
+   9. Windows High Contrast / forced colors
+   The OS replaces every color with the reader's own palette and removes
+   box-shadows. Our states survive because they never relied on color or
+   shadow alone; these rules just use the OS's "Highlight" color for the
+   selected option, and let the swatches keep their true preview colors.
+   --------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .option:has(input:checked) {
+    border-color: Highlight;
+    border-width: var(--border-thick);
+  }
+
+  .swatch {
+    forced-color-adjust: none;
+  }
+
+  .skip-link {
+    border: var(--border-thin) solid;
+  }
+}

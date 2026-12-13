@@ -1,0 +1,245 @@
+/* =====================================================================
+   tokens.css: every adjustable value in one place
+   =====================================================================
+
+   HOW THE WHOLE SYSTEM WORKS
+   --------------------------
+   1. This file defines CSS custom properties ("variables") such as
+      --color-text or --reading-scale on :root (the <html> element).
+   2. Every other stylesheet uses var(--name) instead of a hard-coded
+      value. Custom properties are inherited, so a value set on <html>
+      reaches every element on the page.
+   3. JavaScript does ONE thing: it puts data attributes on <html>, for
+      example  <html data-theme="dark" data-size="150">.
+   4. Attribute selectors below, like :root[data-theme="dark"], then swap
+      in new values. Every rule that uses those variables updates at
+      once. No other CSS has to know which theme is active.
+
+   Without JavaScript no attributes are set, so the :root defaults apply:
+   a complete, readable page with WCAG AAA contrast.
+
+   TWO TIERS OF COLOR TOKENS
+   -------------------------
+   - Palette tokens (--dark-bg, --cream-text, ...) are the raw colors,
+     written once. Nothing outside this file uses them, except the theme
+     preview swatches.
+   - Semantic tokens (--color-bg, --color-text, ...) describe a JOB
+     ("the background", "a link"). Each theme just points the semantic
+     tokens at a different set of palette colors.
+
+   All contrast ratios below were calculated with the WCAG 2.x relative
+   luminance formula (see README.md). AAA requires 7:1 for body text;
+   non-text UI such as borders and focus rings requires 3:1.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. Palette tokens: raw colors for each theme
+   --------------------------------------------------------------------- */
+:root {
+  /* Daylight: near-black on white (text 17.40:1) */
+  --daylight-bg:      #ffffff;
+  --daylight-surface: #f2f3f5;   /* panel and callout background */
+  --daylight-text:    #1a1a1a;   /* 17.40:1 on bg, 15.68:1 on surface */
+  --daylight-muted:   #3b3b3b;   /* 11.20:1, secondary text */
+  --daylight-link:    #0a3d91;   /* 10.05:1 */
+  --daylight-visited: #5a2380;   /* 10.57:1 */
+  --daylight-focus:   #0a3d91;   /* 10.05:1, focus ring */
+  --daylight-border:  #4d4d4d;   /*  8.45:1 */
+
+  /* Cream paper: warm, low-glare background (text 13.19:1) */
+  --cream-bg:      #f7f0e1;
+  --cream-surface: #ede2ca;
+  --cream-text:    #2b2622;      /* 13.19:1 on bg, 11.64:1 on surface */
+  --cream-muted:   #45392e;      /*  9.86:1 */
+  --cream-link:    #0a3672;      /* 10.38:1 */
+  --cream-visited: #55235f;      /* 10.33:1 */
+  --cream-focus:   #0a3672;      /* 10.38:1 */
+  --cream-border:  #6b5b4b;      /*  5.74:1 */
+
+  /* Dark: off-white on charcoal. Deliberately NOT #fff on #000:
+     pure white on pure black causes halation (glowing, smeared letter
+     edges), especially for readers with astigmatism. Text 14.41:1. */
+  --dark-bg:      #121417;
+  --dark-surface: #1c1f24;
+  --dark-text:    #e6e3dd;       /* 14.41:1 on bg, 12.90:1 on surface */
+  --dark-muted:   #c9c5bd;       /* 10.72:1 */
+  --dark-link:    #a6d1ff;       /* 11.59:1 */
+  --dark-visited: #dcc2ff;       /* 11.60:1 */
+  --dark-focus:   #ffd27a;       /* 12.96:1, warm gold so focus never looks like a link */
+  --dark-border:  #8f949c;       /*  6.05:1 */
+
+  /* Yellow on black: maximum brightness difference for severe low
+     vision. Yellow is often easier to see than white for these readers.
+     Text 17.20:1. */
+  --yellow-bg:      #000000;
+  --yellow-surface: #121212;
+  --yellow-text:    #ffeb3b;     /* 17.20:1 on bg, 15.34:1 on surface */
+  --yellow-muted:   #ffeb3b;     /* no "dimmer" text in this theme */
+  --yellow-link:    #7fe3ff;     /* 14.33:1, cyan, plus the underline */
+  --yellow-visited: #ffb8ff;     /* 13.55:1 */
+  --yellow-focus:   #7fe3ff;     /* 14.33:1 */
+  --yellow-border:  #ffeb3b;     /* 17.20:1 */
+}
+
+
+/* ---------------------------------------------------------------------
+   2. Semantic color tokens: the default theme (Daylight)
+   These are the ONLY color variables the rest of the CSS uses.
+   --------------------------------------------------------------------- */
+:root {
+  color-scheme: light;           /* native controls and scrollbars render light */
+  --color-bg:      var(--daylight-bg);
+  --color-surface: var(--daylight-surface);
+  --color-text:    var(--daylight-text);
+  --color-muted:   var(--daylight-muted);
+  --color-link:    var(--daylight-link);
+  --color-visited: var(--daylight-visited);
+  --color-focus:   var(--daylight-focus);
+  --color-border:  var(--daylight-border);
+}
+
+/* If the reader's OPERATING SYSTEM is set to dark mode and they have not
+   picked a theme here, start in Dark. :not([data-theme]) means "only
+   when no theme has been chosen", so an explicit choice always wins.
+   This works with JavaScript turned off. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg:      var(--dark-bg);
+    --color-surface: var(--dark-surface);
+    --color-text:    var(--dark-text);
+    --color-muted:   var(--dark-muted);
+    --color-link:    var(--dark-link);
+    --color-visited: var(--dark-visited);
+    --color-focus:   var(--dark-focus);
+    --color-border:  var(--dark-border);
+  }
+}
+
+/* Daylight needs no block of its own: data-theme="daylight" simply
+   stops the dark-mode rule above from matching, so the :root defaults
+   apply. */
+
+:root[data-theme="cream"] {
+  color-scheme: light;
+  --color-bg:      var(--cream-bg);
+  --color-surface: var(--cream-surface);
+  --color-text:    var(--cream-text);
+  --color-muted:   var(--cream-muted);
+  --color-link:    var(--cream-link);
+  --color-visited: var(--cream-visited);
+  --color-focus:   var(--cream-focus);
+  --color-border:  var(--cream-border);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg:      var(--dark-bg);
+  --color-surface: var(--dark-surface);
+  --color-text:    var(--dark-text);
+  --color-muted:   var(--dark-muted);
+  --color-link:    var(--dark-link);
+  --color-visited: var(--dark-visited);
+  --color-focus:   var(--dark-focus);
+  --color-border:  var(--dark-border);
+}
+
+:root[data-theme="yellow"] {
+  color-scheme: dark;
+  --color-bg:      var(--yellow-bg);
+  --color-surface: var(--yellow-surface);
+  --color-text:    var(--yellow-text);
+  --color-muted:   var(--yellow-muted);
+  --color-link:    var(--yellow-link);
+  --color-visited: var(--yellow-visited);
+  --color-focus:   var(--yellow-focus);
+  --color-border:  var(--yellow-border);
+}
+
+
+/* ---------------------------------------------------------------------
+   3. Fonts, spacing and shape (shared by every theme)
+   --------------------------------------------------------------------- */
+:root {
+  /* System font stacks: no downloads, instant rendering, and the reader's
+     device already displays these well. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* High-legibility stack: Atkinson Hyperlegible is used if the reader
+     has it installed (it was designed for low-vision readers). Verdana
+     and Tahoma follow: wide letters, large x-height, and clearly
+     different shapes for I, l and 1, and for b and d. */
+  --font-legible: "Atkinson Hyperlegible", Verdana, Tahoma, "DejaVu Sans", sans-serif;
+
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+
+  /* Interface text vs. article body text. 1.125rem is about 18px at
+     default browser settings, a comfortable size for long reading. */
+  --text-ui:   1rem;
+  --text-body: 1.125rem;
+
+  /* Spacing scale in rem, so gaps grow when the reader zooms. */
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-s:   0.75rem;
+  --space-m:   1rem;
+  --space-l:   1.5rem;
+  --space-xl:  2rem;
+  --space-2xl: 3rem;
+
+  --border-thin:  2px;
+  --border-thick: 4px;
+  --focus-width:  3px;
+  --radius:       0.5rem;
+}
+
+/* The reader has asked the OS for more contrast: make borders heavier. */
+@media (prefers-contrast: more) {
+  :root {
+    --border-thin:  3px;
+    --border-thick: 6px;
+    --focus-width:  4px;
+  }
+}
+
+
+/* ---------------------------------------------------------------------
+   4. Reading preference tokens: defaults, then one rule per option
+   Only the <article> uses these (see base.css, "Reading typography").
+   --------------------------------------------------------------------- */
+:root {
+  --reading-scale:    1;            /* multiplies --text-body */
+  --reading-leading:  1.5;          /* line-height, unitless */
+  --reading-tracking: normal;       /* letter-spacing */
+  --reading-word-gap: normal;       /* word-spacing */
+  --paragraph-gap:    1.5em;        /* space between paragraphs */
+  --reading-measure:  65ch;         /* max line length */
+  --reading-font:     var(--font-sans);
+}
+
+/* Text size: 100% is the default above. */
+:root[data-size="125"] { --reading-scale: 1.25; }
+:root[data-size="150"] { --reading-scale: 1.5; }
+:root[data-size="175"] { --reading-scale: 1.75; }
+:root[data-size="200"] { --reading-scale: 2; }
+
+/* Line height: Standard (1.5) is the default. */
+:root[data-leading="relaxed"] { --reading-leading: 1.8; }
+:root[data-leading="wide"]    { --reading-leading: 2.1; }
+
+/* Increased spacing uses the exact values from WCAG 1.4.12 Text
+   Spacing. "em" makes each value relative to the text it applies to. */
+:root[data-spacing="dyslexia"] {
+  --reading-tracking: 0.12em;
+  --reading-word-gap: 0.16em;
+  --paragraph-gap:    2em;
+}
+
+/* Line length. "ch" is the width of the "0" character in the current
+   font, so 65ch stays roughly 65 characters at ANY text size. */
+:root[data-measure="narrow"] { --reading-measure: 55ch; }
+:root[data-measure="wide"]   { --reading-measure: 75ch; }
+
+/* Reading font */
+:root[data-font="legible"] { --reading-font: var(--font-legible); }

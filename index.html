@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<!--
+  AccessView: Inclusive Adaptive Reading & Contrast Studio
+
+  Structure overview (each of these becomes a "landmark" that screen-reader
+  users can jump between):
+    <header>  banner landmark      site title + section navigation
+    <nav>     navigation landmark  links to each article section
+    <aside>   complementary        the reading preferences panel
+    <main>    main landmark        the article itself (only one <main> per page)
+    <footer>  contentinfo          credits
+
+  lang="en" tells screen readers which pronunciation rules to use and lets
+  the browser hyphenate and spell-check correctly.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+
+  <!-- Never add "maximum-scale=1" or "user-scalable=no" here: that blocks
+       pinch-zoom, which many low-vision readers depend on. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Tells the browser this page supports both light and dark rendering,
+       so form controls and scrollbars match the active theme. -->
+  <meta name="color-scheme" content="light dark">
+
+  <meta name="description" content="An adaptive reading studio demonstrating low-vision, dyslexia-friendly and color-vision-safe design with CSS custom properties.">
+  <title>AccessView: Inclusive Adaptive Reading &amp; Contrast Studio</title>
+
+  <!-- CSS load order matters: values first, then the rules that use them. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <!-- Loaded in <head> on purpose (no "defer"): its first few lines apply any
+       saved theme before the page paints, so there is no flash of the wrong
+       theme. The rest of the script waits for the page to finish loading. -->
+  <script src="js/preferences.js"></script>
+</head>
+
+<body class="page">
+
+  <!-- SKIP LINK: the first thing keyboard users reach when they press Tab.
+       It is hidden off-screen until focused, then jumps straight to <main>,
+       bypassing the header and the preferences panel (WCAG 2.4.1). -->
+  <a class="skip-link" href="#main">Skip to article</a>
+
+  <header class="site-header" id="top">
+    <div class="site-header__brand">
+      <h1 class="site-title">AccessView</h1>
+      <p class="site-tagline">Inclusive Adaptive Reading &amp; Contrast Studio</p>
+    </div>
+
+    <!-- aria-label names this landmark, so a screen reader announces
+         "Article sections, navigation" instead of just "navigation". -->
+    <nav class="site-nav" aria-label="Article sections">
+      <ul class="site-nav__list">
+        <li><a href="#low-vision">Low vision</a></li>
+        <li><a href="#dyslexia">Dyslexia</a></li>
+        <li><a href="#color-vision">Color vision</a></li>
+        <li><a href="#comparison">Comparison</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- PREFERENCES PANEL
+       aria-labelledby points at the panel's heading, so the landmark is
+       announced as "Reading preferences, complementary". -->
+  <aside class="controls" aria-labelledby="controls-title">
+    <h2 class="controls__title" id="controls-title">Reading preferences</h2>
+
+    <!-- Shown only when JavaScript is off (see components.css). The page is
+         still fully readable; it just uses the default, AAA-contrast settings. -->
+    <p class="controls__no-js">
+      The adjustment controls need JavaScript. You can still enlarge text with
+      your browser zoom (Ctrl and plus, or Command and plus on a Mac), and this
+      page follows your system's light or dark mode automatically.
+    </p>
+
+    <!-- Native radio buttons grouped by <fieldset> and named by <legend>.
+         This gives us, for free:
+           - one Tab stop per group, arrow keys to move between options
+           - screen readers announce "Text size, group. 125%, radio button,
+             2 of 5, selected"
+         No ARIA is needed because the HTML elements already carry meaning. -->
+    <form class="controls__form" id="reading-prefs" aria-describedby="controls-hint">
+      <p class="controls__hint" id="controls-hint">
+        Changes apply instantly and are remembered in this browser.
+      </p>
+
+      <fieldset class="control-group">
+        <legend class="control-group__legend">Text size</legend>
+        <div class="control-group__options">
+          <label class="option"><input type="radio" name="size" value="100" checked><span class="option__label">100%</span></label>
+          <label class="option"><input type="radio" name="size" value="125"><span class="option__label">125%</span></label>
+          <label class="option"><input type="radio" name="size" value="150"><span class="option__label">150%</span></label>
+          <label class="option"><input type="radio" name="size" value="175"><span class="option__label">175%</span></label>
+          <label class="option"><input type="radio" name="size" value="200"><span class="option__label">200%</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control-group">
+        <legend class="control-group__legend">Line height</legend>
+        <div class="control-group__options">
+          <label class="option"><input type="radio" name="leading" value="standard" checked><span class="option__label">Standard</span></label>
+          <label class="option"><input type="radio" name="leading" value="relaxed"><span class="option__label">Relaxed</span></label>
+          <label class="option"><input type="radio" name="leading" value="wide"><span class="option__label">Wide</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control-group">
+        <legend class="control-group__legend">Letter &amp; word spacing</legend>
+        <div class="control-group__options">
+          <label class="option"><input type="radio" name="spacing" value="normal" checked><span class="option__label">Normal</span></label>
+          <label class="option"><input type="radio" name="spacing" value="dyslexia"><span class="option__label">Increased</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control-group">
+        <legend class="control-group__legend">Line length</legend>
+        <div class="control-group__options">
+          <label class="option"><input type="radio" name="measure" value="narrow"><span class="option__label">Narrow</span></label>
+          <label class="option"><input type="radio" name="measure" value="optimal" checked><span class="option__label">Optimal</span></label>
+          <label class="option"><input type="radio" name="measure" value="wide"><span class="option__label">Wide</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control-group">
+        <legend class="control-group__legend">Reading font</legend>
+        <div class="control-group__options">
+          <label class="option"><input type="radio" name="font" value="sans" checked><span class="option__label">Clean sans</span></label>
+          <label class="option"><input type="radio" name="font" value="legible"><span class="option__label option__label--legible">High legibility</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="control-group">
+        <legend class="control-group__legend">Color theme</legend>
+        <!-- The "Aa" swatches are decorative previews (aria-hidden), because
+             the text label already says which theme it is. -->
+        <div class="control-group__options control-group__options--stacked">
+          <label class="option"><input type="radio" name="theme" value="daylight" checked><span class="option__label"><span class="swatch swatch--daylight" aria-hidden="true">Aa</span>Daylight</span></label>
+          <label class="option"><input type="radio" name="theme" value="cream"><span class="option__label"><span class="swatch swatch--cream" aria-hidden="true">Aa</span>Cream paper</span></label>
+          <label class="option"><input type="radio" name="theme" value="dark"><span class="option__label"><span class="swatch swatch--dark" aria-hidden="true">Aa</span>Dark</span></label>
+          <label class="option"><input type="radio" name="theme" value="yellow"><span class="option__label"><span class="swatch swatch--yellow" aria-hidden="true">Aa</span>Yellow on black</span></label>
+        </div>
+      </fieldset>
+
+      <!-- type="reset" restores every radio to its "checked" default with no
+           JavaScript at all; the script then clears the saved settings. -->
+      <button class="button" type="reset">Reset to defaults</button>
+
+      <!-- A live region: when its text changes, screen readers read it out
+           without moving focus. role="status" means "polite": it waits until
+           the user pauses. -->
+      <p class="controls__status" id="prefs-status" role="status"></p>
+    </form>
+  </aside>
+
+  <!-- tabindex="-1" lets the skip link move keyboard focus here (not only
+       scroll), without adding <main> to the normal Tab order. -->
+  <main class="main" id="main" tabindex="-1">
+
+    <!-- The article is a "container" in CSS (see layout.css): parts of it,
+         like the table, adapt to the article's own width, not the screen's. -->
+    <article class="article flow" aria-labelledby="article-title">
+
+      <header class="article__header flow">
+        <p class="article__kicker">Long read · About a 12-minute read at default size</p>
+        <h2 class="article__title" id="article-title">Designing Text Everyone Can Read: Typography, Contrast and Layout for Low Vision, Dyslexia and Color-Vision Differences</h2>
+        <p class="article__lede">
+          Every page makes quiet assumptions about the person reading it: how
+          sharp their eyesight is, how easily they decode letters, which colors
+          they can tell apart. When those assumptions are wrong, the words are
+          still there, but the reader is locked out of them. This article walks
+          through what actually helps, and you can try each idea on this page
+          using the preferences panel.
+        </p>
+      </header>
+
+      <section class="flow" id="why-it-matters" aria-labelledby="why-title">
+        <h3 id="why-title">Why reading accessibility matters</h3>
+        <p>
+          The World Health Organization estimates that at least 2.2 billion people
+          live with a near or distance vision impairment. Add the readers who have
+          dyslexia, migraine or light sensitivity, a color-vision deficiency, or
+          simply tired eyes at the end of a long day, and "the average reader"
+          turns out to be a much smaller group than most designs assume.
+        </p>
+        <p>
+          The good news is that the fixes are rarely exotic. Most of them come down
+          to a handful of decisions every designer already makes: how big the text
+          is, how much space surrounds it, how long each line runs, which font is
+          used, and how strongly the text stands out from its background. Make
+          those decisions flexible, and one page can serve many different readers.
+        </p>
+        <blockquote class="quote">
+          <p>The power of the Web is in its universality. Access by everyone regardless of disability is an essential aspect.</p>
+          <footer class="quote__source">Tim Berners-Lee, inventor of the World Wide Web</footer>
+        </blockquote>
+      </section>
+
+      <section class="flow" id="low-vision" aria-labelledby="low-vision-title">
+        <h3 id="low-vision-title">Low vision: size, contrast and reflow</h3>
+        <p>
+          "Low vision" covers a wide range of experiences: blurred central vision
+          from macular degeneration, a narrow tunnel of sight from glaucoma, cloudy
+          vision from cataracts, or extreme sensitivity to glare. Glasses cannot
+          fully correct it. What these readers share is a need for text that is
+          larger, sharper against its background, and arranged so that enlarging
+          it does not break the page.
+        </p>
+
+        <h4>Text size that scales without breaking</h4>
+        <p>
+          The Web Content Accessibility Guidelines (WCAG) ask that text can be
+          resized up to 200 percent without losing content or function. The
+          important word is <em>without</em>. Plenty of sites let text grow but
+          then clip it inside fixed-height boxes, overlap it with other elements,
+          or force the reader to scroll sideways on every single line. Scrolling
+          in two directions to read one paragraph is exhausting, and for someone
+          using screen magnification it is often the point where they give up.
+        </p>
+        <p>
+          The defence is to size everything in relative units such as
+          <code>rem</code>, <code>em</code> and <code>ch</code>, to avoid fixed
+          heights on anything that holds text, and to let layouts collapse into a
+          single column when space runs out.
+        </p>
+
+        <div class="callout callout--tip" role="note">
+          <span class="callout__icon" aria-hidden="true">&#9733;&#xFE0E;</span>
+          <div class="callout__body">
+            <p><strong class="callout__label">Try it:</strong>
+              set <a href="#controls-title">Text size</a> to 200% and the
+              comparison table below turns into stacked cards. Separately, press
+              Ctrl and plus in your browser until it reads 200%, and the whole page
+              switches to a single column. Either way, you should never need to
+              scroll sideways.</p>
+          </div>
+        </div>
+
+        <h4>Contrast: the 7:1 standard</h4>
+        <p>
+          Contrast is measured as a ratio between the relative brightness of the
+          text and the background, from 1:1 (no difference at all) to 21:1 (pure
+          black on pure white). WCAG's minimum, Level AA, asks for 4.5:1 for body
+          text. The enhanced Level AAA asks for 7:1, which is the threshold
+          intended for people with moderately low vision who do not use assistive
+          technology.
+        </p>
+        <blockquote class="quote">
+          <p>The visual presentation of text and images of text has a contrast ratio of at least 7:1, except for the following: Large Text, Incidental, Logotypes.</p>
+          <footer class="quote__source">WCAG 2.2, Success Criterion 1.4.6: Contrast (Enhanced), Level AAA</footer>
+        </blockquote>
+        <p>
+          More contrast is not always better, though. Pure white text on pure black
+          can produce halation, a blooming or smearing effect around letters that
+          is especially strong for people with astigmatism. That is why this page's
+          dark theme uses a slightly warm off-white on a very dark grey: it still
+          exceeds 14:1, but it is gentler on the eyes. The yellow-on-black theme
+          goes the other way, maximising brightness difference for readers with
+          severe low vision who find yellow easier to pick out than white.
+        </p>
+
+        <h4>Reflow at narrow widths</h4>
+        <p>
+          When a low-vision reader zooms to 400 percent on a laptop, the page
+          behaves as though it were on a screen just 320 CSS pixels wide, roughly
+          the width of a small phone. WCAG calls this reflow. A layout built
+          mobile-first, with flexible grids and wrapping rows, handles it
+          naturally; a layout built from fixed pixel widths does not.
+        </p>
+      </section>
+
+      <section class="flow" id="dyslexia" aria-labelledby="dyslexia-title">
+        <h3 id="dyslexia-title">Dyslexia: spacing, line length, fonts and glare</h3>
+        <p>
+          Dyslexia is a difference in how the brain processes written language. It
+          is not related to intelligence or eyesight. Estimates of how many people
+          are affected vary depending on the definition used, but it is one of the
+          most common learning differences in the world. Many dyslexic readers
+          describe letters that seem to crowd together, lines that are easy to lose
+          track of, and pages that feel visually "noisy."
+        </p>
+
+        <h4>Spacing does more than font choice</h4>
+        <p>
+          Of all the typographic adjustments studied, extra spacing has some of the
+          clearest support. A 2012 study by Marco Zorzi and colleagues found that
+          increasing the space between letters helped children with dyslexia read
+          faster and more accurately, likely because it reduces "crowding," where
+          neighbouring letters interfere with one another.
+        </p>
+        <p>
+          WCAG's Text Spacing criterion sets a useful benchmark. A page should keep
+          working when a reader applies all of these at once:
+        </p>
+        <ul>
+          <li>Line height of at least 1.5 times the font size</li>
+          <li>Space after paragraphs of at least 2 times the font size</li>
+          <li>Letter spacing of at least 0.12 times the font size</li>
+          <li>Word spacing of at least 0.16 times the font size</li>
+        </ul>
+        <p>
+          The <strong>Increased</strong> spacing option in the panel applies exactly
+          those values, so you can see the effect on this paragraph.
+        </p>
+
+        <div class="callout callout--warning" role="note">
+          <span class="callout__icon" aria-hidden="true">&#9888;&#xFE0E;</span>
+          <div class="callout__body">
+            <p><strong class="callout__label">Caution:</strong>
+              specialised "dyslexia fonts" are popular, but several controlled
+              studies have found little or no improvement in reading speed or
+              accuracy compared with ordinary, clear sans-serif typefaces. Treat
+              font choice as a personal preference to offer, not a cure, and pair
+              it with good spacing.</p>
+          </div>
+        </div>
+
+        <h4>Line length and alignment</h4>
+        <p>
+          Very long lines make it hard to find the start of the next line; very
+          short lines break phrases apart and force constant eye jumps. Most
+          readers settle comfortably around 50 to 75 characters per line, and WCAG
+          AAA asks that lines not exceed 80 characters. This page measures line
+          length in <code>ch</code> units, which are based on the width of the
+          current font's characters, so the line stays the right length even when
+          you change the text size.
+        </p>
+        <p>
+          Justified text, where both edges are straight, creates uneven "rivers" of
+          white space running down the paragraph. Left-aligned text with a ragged
+          right edge keeps word spacing consistent and is easier to track. Avoiding
+          automatic hyphenation helps too, because a word split across two lines
+          has to be reassembled by the reader.
+        </p>
+
+        <h4>Glare and visual stress</h4>
+        <p>
+          Some readers, including many with dyslexia or migraine, find bright white
+          backgrounds uncomfortable or even painful over long periods. A soft cream
+          or pale paper tone lowers overall brightness while keeping contrast high.
+          The <strong>Cream paper</strong> theme on this page still measures over
+          13:1 between body text and background.
+        </p>
+      </section>
+
+      <section class="flow" id="color-vision" aria-labelledby="color-title">
+        <h3 id="color-title">Color-vision deficiency: never rely on color alone</h3>
+        <p>
+          Color-vision deficiency, often called color blindness, affects roughly 1
+          in 12 men and 1 in 200 women of Northern European descent. The most
+          common forms make reds and greens hard to tell apart; rarer forms affect
+          blues and yellows, and a very small number of people see no color at all.
+        </p>
+        <p>
+          The rule that follows is simple: color can support meaning, but it must
+          never be the only thing carrying it.
+        </p>
+        <blockquote class="quote">
+          <p>Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element.</p>
+          <footer class="quote__source">WCAG 2.2, Success Criterion 1.4.1: Use of Color, Level A</footer>
+        </blockquote>
+
+        <h4>What that looks like in practice</h4>
+        <ul>
+          <li><strong>Links are underlined</strong>, not just a different color from the surrounding text.</li>
+          <li><strong>Selected controls</strong> show a filled radio dot, a thick border and bold text, so the choice is visible in grayscale.</li>
+          <li><strong>Callouts</strong> combine an icon, a written label such as "Caution," and a distinct border style.</li>
+          <li><strong>Status messages</strong> use a symbol and a word, as in the example below.</li>
+        </ul>
+
+        <!-- Each status uses three cues at once: a symbol, a word and a border
+             style. Remove all color and every item is still distinguishable. -->
+        <ul class="status-demo" aria-label="Example status indicators">
+          <li class="status status--pass"><span class="status__icon" aria-hidden="true">&#10003;</span> Passed: contrast 17.4:1</li>
+          <li class="status status--review"><span class="status__icon" aria-hidden="true">!</span> Needs review: 6.2:1 is below AAA</li>
+          <li class="status status--fail"><span class="status__icon" aria-hidden="true">&#10005;</span> Failed: contrast 2.9:1</li>
+        </ul>
+
+        <div class="callout callout--note" role="note">
+          <span class="callout__icon" aria-hidden="true">&#8505;&#xFE0E;</span>
+          <div class="callout__body">
+            <p><strong class="callout__label">Note:</strong>
+              a quick way to test this is to switch your screen to grayscale (most
+              operating systems offer a color filter in their accessibility
+              settings) and check whether every piece of information is still
+              clear.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="flow" id="comparison" aria-labelledby="comparison-title">
+        <h3 id="comparison-title">Comparison: reader needs and design responses</h3>
+        <p>
+          The table summarises the main barriers for each group and the design
+          choices that address them. On narrow screens, or at large text sizes,
+          each row becomes a separate card so nothing has to scroll sideways.
+        </p>
+
+        <!-- Explicit ARIA table roles: when CSS changes a table's "display"
+             value (as the mobile card layout does), some browsers stop
+             reporting it as a table to screen readers. These roles keep the
+             row and column relationships intact in every layout.
+             data-label holds each column's name, shown above cells in card view. -->
+        <table class="compare-table" role="table">
+          <caption>How typography, contrast and layout choices support different readers</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Reader group</th>
+              <th role="columnheader" scope="col">Common barriers</th>
+              <th role="columnheader" scope="col">What helps</th>
+              <th role="columnheader" scope="col">WCAG criteria</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <th role="rowheader" scope="row">Low vision</th>
+              <td role="cell" data-label="Common barriers">Small text, low contrast, layouts that break when zoomed</td>
+              <td role="cell" data-label="What helps">Relative units, 7:1 contrast, single-column reflow</td>
+              <td role="cell" data-label="WCAG criteria">1.4.4, 1.4.6, 1.4.10</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">Dyslexia</th>
+              <td role="cell" data-label="Common barriers">Crowded letters, long lines, justified text</td>
+              <td role="cell" data-label="What helps">Extra letter and word spacing, 50 to 75 character lines, left alignment</td>
+              <td role="cell" data-label="WCAG criteria">1.4.8, 1.4.12</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">Color-vision deficiency</th>
+              <td role="cell" data-label="Common barriers">Meaning carried only by red or green</td>
+              <td role="cell" data-label="What helps">Underlines, icons, labels and border patterns alongside color</td>
+              <td role="cell" data-label="WCAG criteria">1.4.1, 1.4.11</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">Light sensitivity</th>
+              <td role="cell" data-label="Common barriers">Glare from bright white, halation from pure white on black</td>
+              <td role="cell" data-label="What helps">Cream or off-white backgrounds, softened dark themes</td>
+              <td role="cell" data-label="WCAG criteria">1.4.8</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">Keyboard and screen-reader users</th>
+              <td role="cell" data-label="Common barriers">Repeated navigation, unlabeled regions, invisible focus</td>
+              <td role="cell" data-label="What helps">Skip link, named landmarks, clear focus outlines</td>
+              <td role="cell" data-label="WCAG criteria">1.3.1, 2.4.1, 2.4.7</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="flow" id="checklist" aria-labelledby="checklist-title">
+        <h3 id="checklist-title">A practical checklist for your next project</h3>
+        <ol>
+          <li>Set font sizes in <code>rem</code> and line lengths in <code>ch</code>, never fixed pixels for text.</li>
+          <li>Check every text and background pair, aiming for 7:1 on body text.</li>
+          <li>Underline links in body text, and never use color as the only signal.</li>
+          <li>Give every interactive element a clearly visible focus outline.</li>
+          <li>Use real landmarks and a logical heading order, and add a skip link.</li>
+          <li>Zoom to 200 and 400 percent and confirm nothing overlaps or scrolls sideways.</li>
+          <li>Apply the WCAG text-spacing values and confirm nothing gets clipped.</li>
+          <li>Offer reader choices, and respect the preferences already set in the operating system.</li>
+        </ol>
+        <p>
+          None of these steps needs a framework or a large budget. They need
+          attention early in the design, when changing a decision is cheap. The
+          result is a page that adapts to its reader, instead of asking every
+          reader to adapt to it.
+        </p>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      AccessView is a portfolio project built with semantic HTML, CSS custom
+      properties, Grid and Flexbox, plus a few lines of JavaScript.
+    </p>
+    <p><a href="#top">Back to top</a></p>
+  </footer>
+
+</body>
+</html>

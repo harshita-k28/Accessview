@@ -1,0 +1,141 @@
+/* =====================================================================
+   layout.css: where things go
+   ---------------------------------------------------------------------
+   GRID vs FLEXBOX: which one when?
+   - CSS Grid is TWO-dimensional: rows AND columns at the same time.
+     We use it for the page shell (header, panel, article, footer).
+   - Flexbox is ONE-dimensional: a single row (or column) of items that
+     can wrap. We use it for the header bar, the nav links and the rows
+     of option buttons.
+   A good rule of thumb: Grid for the overall layout, Flexbox for the
+   things lined up inside each area.
+
+   MOBILE FIRST
+   The base styles are a single column. A media query adds the two-column
+   layout only when there is room. Small screens get the simplest layout
+   with no overrides needed.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. The page shell (CSS Grid)
+   grid-template-areas draws the layout as a little text map: each
+   quoted string is one row, each word names a cell. Elements are then
+   placed with grid-area: name.
+   --------------------------------------------------------------------- */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* one column; minmax(0, ...) lets it shrink below its content's width */
+  grid-template-areas:
+    "header"
+    "controls"
+    "main"
+    "footer";
+  min-height: 100vh;
+}
+
+.site-header   { grid-area: header; }
+.controls      { grid-area: controls; }
+.main          { grid-area: main; }
+.site-footer   { grid-area: footer; }
+
+/* WHY THE BREAKPOINT IS IN "em", NOT "px":
+   When a reader zooms the browser to 200%, a 1280px-wide window behaves
+   like a 640px one, which is 40em. Because 40em is smaller than 60em,
+   the page switches to the single-column layout automatically. That is
+   how this page avoids horizontal scrolling at 200% zoom (WCAG 1.4.4)
+   and at 400% zoom (WCAG 1.4.10 Reflow). */
+@media (min-width: 60em) {
+  .page {
+    /* Panel column: never narrower than 16rem or wider than 20rem.
+       Article column: takes all remaining space (1fr). */
+    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "header   header"
+      "controls main"
+      "footer   footer";
+  }
+
+  /* Keep the panel in view while the article scrolls. If the panel is
+     taller than the window, it scrolls on its own. */
+  .controls {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+
+/* ---------------------------------------------------------------------
+   2. Header bar (Flexbox)
+   Brand on the left, navigation on the right. flex-wrap lets the nav
+   drop onto its own line when space runs out (narrow screens, big zoom)
+   instead of squashing or overflowing.
+   --------------------------------------------------------------------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-xl);     /* row gap, column gap */
+  padding: var(--space-m) clamp(var(--space-m), 4vw, var(--space-2xl));
+  border-bottom: var(--border-thin) solid var(--color-border);
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Removing list bullets with list-style: none makes Safari/VoiceOver
+   stop announcing it as a list. role="list" isn't needed here because
+   it is inside a named <nav>, which already explains its purpose. */
+
+
+/* ---------------------------------------------------------------------
+   3. Main content area and the article column
+   --------------------------------------------------------------------- */
+.main {
+  /* clamp(min, preferred, max): padding grows with the window but stays
+     between 1rem and 3rem. */
+  padding: var(--space-xl) clamp(var(--space-m), 4vw, var(--space-2xl)) var(--space-2xl);
+}
+
+.article {
+  /* Line length control. min() picks the smaller value, so the article
+     is never wider than the reader's chosen measure, AND never wider
+     than the space available (100%), so it can't overflow on a phone. */
+  max-inline-size: min(var(--reading-measure), 100%);
+  margin-inline: auto;
+
+  /* Makes the article a "container". Children can now use @container
+     queries to respond to the ARTICLE's width rather than the window's.
+     See the comparison table in components.css. */
+  container-type: inline-size;
+  container-name: article;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. Footer
+   --------------------------------------------------------------------- */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-xl);
+  padding: var(--space-l) clamp(var(--space-m), 4vw, var(--space-2xl));
+  border-top: var(--border-thin) solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
