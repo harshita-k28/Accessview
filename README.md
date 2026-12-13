@@ -194,8 +194,3 @@ sooner. A focus or reading-ruler mode that highlights the current line. An
 automated accessibility check (axe-core) and contrast test in continuous
 integration.
 
-
-AUTHOR
-
-harshita-k28
-https://github.com/harshita-k28
